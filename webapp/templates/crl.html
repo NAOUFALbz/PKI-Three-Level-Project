@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import terminal %}
+{% block title %}Liste de revocation (CRL){% endblock %}
+{% block crumb %}<a href="{{ url_for('dashboard') }}">Tableau de bord</a> / CRL{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-header">
+  <div class="page-eyebrow">{{ icon('layers', size=13) }} Intermediate CA</div>
+  <h1>Liste de revocation des certificats (CRL)</h1>
+  <p>Publiee par l'Intermediate CA. Tout certificat revoque y apparait avec son numero de serie et la date de revocation.</p>
+</div>
+
+<div class="card">
+  <div class="card-title">{{ icon('refresh', size=16) }} Regenerer la CRL</div>
+  <form method="POST" action="{{ url_for('crl_refresh') }}" style="display:flex; gap:12px; align-items:flex-end;">
+    <div class="field" style="flex:1;">
+      <label>Passphrase de l'Intermediate CA</label>
+      <div class="input-icon-wrap">
+        {{ icon('lock', size=15) }}
+        <input type="password" name="intermediate_passphrase" required>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ icon('refresh', size=15) }} Regenerer</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">{{ icon('list', size=16) }} Contenu actuel</div>
+  {% if crl_text %}
+    {{ terminal('intermediate.crl.pem', crl_text) }}
+  {% else %}
+    <div class="empty-state">{{ icon('inbox', size=34) }}Aucune CRL n'a encore ete generee.</div>
+  {% endif %}
+</div>
+{% endblock %}

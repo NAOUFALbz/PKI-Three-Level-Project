@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import terminal %}
+{% block title %}Certificat {{ cn }}{% endblock %}
+{% block crumb %}<a href="{{ url_for('dashboard') }}">Tableau de bord</a> / Certificat / {{ cn }}{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-header">
+  <div class="page-eyebrow">{{ icon('certificate', size=13) }} Niveau 3 — Leaf Certificate</div>
+  <h1 class="mono">{{ cn }}</h1>
+</div>
+
+<div class="card">
+  <div class="card-title" style="justify-content:space-between;">
+    <span style="display:flex;align-items:center;gap:9px;">{{ icon('shield', size=16) }} Verification de la chaine de confiance</span>
+    {% if verify_ok %}
+      <span class="pill lg ok"><span class="dot"></span> Chaine valide jusqu'a la Root CA</span>
+    {% else %}
+      <span class="pill lg bad"><span class="dot"></span> Verification echouee</span>
+    {% endif %}
+  </div>
+
+  <div class="trust-chain">
+    <span class="chip gold">Root CA</span>
+    {{ icon('chevron-right', size=16) }}
+    <span class="chip gold">Intermediate CA</span>
+    {{ icon('chevron-right', size=16) }}
+    <span class="chip green">{{ cn }}</span>
+  </div>
+
+  {{ terminal('verify.log', verify_output, prompt=verify_cmd) }}
+</div>
+
+<div class="card">
+  <div class="card-title">{{ icon('list', size=16) }} Detail du certificat <span class="sub">openssl x509 -text</span></div>
+  {{ terminal(cn ~ '.cert.pem', cert_text) }}
+</div>
+
+<a class="btn btn-danger" href="{{ url_for('revoke', cn=cn) }}">{{ icon('slash-circle', size=15) }} Revoquer ce certificat</a>
+{% endblock %}

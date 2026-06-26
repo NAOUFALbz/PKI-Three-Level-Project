@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block crumb %}Tableau de bord{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-header">
+  <div class="page-eyebrow">Vue d'ensemble</div>
+  <h1>Tableau de bord de la PKI</h1>
+  <p>Etat de la hierarchie de confiance a trois niveaux et des certificats emis.</p>
+</div>
+
+<div class="status-grid">
+  <div class="status-card">
+    <div class="sc-head">
+      <span class="sc-tile">{{ icon('shield', size=17) }}</span>
+      {% if root_exists %}
+        <span class="pill ok"><span class="dot"></span> Active</span>
+      {% else %}
+        <span class="pill idle"><span class="dot"></span> Non creee</span>
+      {% endif %}
+    </div>
+    <div class="sc-label">Root CA</div>
+    <div class="sc-title">Niveau 1 · racine</div>
+    {% if root_exists %}
+      <div class="sc-meta">RSA 4096 · auto-signe</div>
+    {% else %}
+      <div class="sc-meta">en attente de generation</div>
+    {% endif %}
+  </div>
+
+  <div class="status-card">
+    <div class="sc-head">
+      <span class="sc-tile">{{ icon('layers', size=17) }}</span>
+      {% if intermediate_exists %}
+        <span class="pill ok"><span class="dot"></span> Active</span>
+      {% else %}
+        <span class="pill idle"><span class="dot"></span> Non creee</span>
+      {% endif %}
+    </div>
+    <div class="sc-label">Intermediate CA</div>
+    <div class="sc-title">Niveau 2 · signataire</div>
+    {% if intermediate_exists %}
+      <div class="sc-meta">CA:TRUE · pathlen:0</div>
+    {% else %}
+      <div class="sc-meta">en attente de generation</div>
+    {% endif %}
+  </div>
+
+  <div class="status-card accent-green">
+    <div class="sc-head">
+      <span class="sc-tile green">{{ icon('certificate', size=17) }}</span>
+    </div>
+    <div class="sc-label">Certificats emis</div>
+    {% if intermediate_exists %}
+      <div class="sc-count">
+        <span class="n">{{ certs|length }}</span>
+        <span class="sc-meta">{{ valid_count }} valides · {{ revoked_count }} revoques</span>
+      </div>
+      {% if certs %}
+      <div class="sc-bar">
+        <span class="seg-ok" style="flex:{{ valid_count if valid_count else 0 }};"></span>
+        <span class="seg-bad" style="flex:{{ revoked_count if revoked_count else 0 }};"></span>
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="sc-count"><span class="n zero">0</span><span class="sc-meta">emission indisponible</span></div>
+    {% endif %}
+  </div>
+</div>
+
+{% if not root_exists %}
+  <div class="onboard">
+    <span class="onboard-tile">{{ icon('shield', size=22) }}</span>
+    <div class="onboard-body">
+      <div class="t">Premiere etape</div>
+      <div class="d">Aucune autorite n'existe encore. Commence par creer la Root CA, racine de toute la chaine de confiance.</div>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('create_root_ca') }}">{{ icon('plus', size=14) }} Creer la Root CA</a>
+  </div>
+{% elif not intermediate_exists %}
+  <div class="onboard">
+    <span class="onboard-tile">{{ icon('layers', size=22) }}</span>
+    <div class="onboard-body">
+      <div class="t">Etape suivante</div>
+      <div class="d">La Root CA est active. Cree maintenant l'Intermediate CA qui signera les certificats finaux et protegera la cle racine.</div>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('create_intermediate_ca') }}">{{ icon('plus', size=14) }} Creer l'Intermediate CA</a>
+  </div>
+{% endif %}
+
+{% if intermediate_exists %}
+<div class="card card-flush">
+  <div class="table-head">
+    <div class="card-title" style="margin:0;">{{ icon('certificate', size=16) }} Certificats finaux (leaf)</div>
+    <a class="btn btn-primary" href="{{ url_for('issue_leaf_cert') }}">{{ icon('plus', size=14) }} Emettre un certificat</a>
+  </div>
+  {% if certs %}
+  <table>
+    <thead>
+      <tr>
+        <th>Common Name</th>
+        <th>Serie</th>
+        <th>Statut</th>
+        <th>Expiration</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in certs %}
+      <tr>
+        <td class="mono">{{ c.cn }}</td>
+        <td class="mono">{{ c.serial }}</td>
+        <td>
+          {% if c.status_code == 'R' %}
+            <span class="pill bad"><span class="dot"></span> Revoque</span>
+          {% else %}
+            <span class="pill ok"><span class="dot"></span> Valide</span>
+          {% endif %}
+        </td>
+        <td class="mono">{{ c.expiry }}</td>
+        <td class="actions">
+          <a href="{{ url_for('cert_detail', cn=c.cn) }}">{{ icon('eye', size=14) }} Details</a>
+          {% if c.status_code != 'R' %}
+            <a href="{{ url_for('revoke', cn=c.cn) }}" style="color: var(--red);">{{ icon('slash-circle', size=14) }} Revoquer</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty-state">{{ icon('inbox', size=34) }}Aucun certificat emis pour le moment.</div>
+  {% endif %}
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">{{ icon('inbox', size=34) }}Termine la creation de la Root CA et de l'Intermediate CA pour pouvoir emettre des certificats.</div>
+</div>
+{% endif %}
+{% endblock %}

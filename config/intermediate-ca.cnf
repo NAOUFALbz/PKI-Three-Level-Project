@@ -1,0 +1,97 @@
+####################################################################
+# Fichier de configuration OpenSSL - INTERMEDIATE CA
+# PKI a trois niveaux : Root CA -> Intermediate CA -> Leaf Certificates
+####################################################################
+
+[ ca ]
+default_ca = CA_default
+
+[ CA_default ]
+dir               = ./intermediate-ca
+certs             = $dir/certs
+crl_dir           = $dir/crl
+new_certs_dir     = $dir/newcerts
+database          = $dir/index.txt
+serial            = $dir/serial
+RANDFILE          = $dir/private/.rand
+
+private_key       = $dir/private/intermediate.key.pem
+certificate       = $dir/certs/intermediate.cert.pem
+
+crlnumber         = $dir/crlnumber
+crl               = $dir/crl/intermediate.crl.pem
+crl_extensions    = crl_ext
+default_crl_days  = 30
+
+default_md        = sha256
+name_opt          = ca_default
+cert_opt          = ca_default
+default_days      = 365
+preserve          = no
+policy            = policy_loose
+copy_extensions   = copy
+
+[ policy_loose ]
+countryName             = optional
+stateOrProvinceName     = optional
+localityName            = optional
+organizationName        = optional
+organizationalUnitName  = optional
+commonName              = supplied
+emailAddress            = optional
+
+[ req ]
+default_bits        = 2048
+distinguished_name  = req_distinguished_name
+string_mask         = utf8only
+default_md          = sha256
+x509_extensions      = v3_intermediate_ca
+
+[ req_distinguished_name ]
+countryName                    = Country Name (2 letter code)
+stateOrProvinceName             = State or Province Name
+localityName                    = Locality Name
+0.organizationName               = Organization Name
+organizationalUnitName          = Organizational Unit Name
+commonName                      = Common Name
+emailAddress                    = Email Address
+
+countryName_default             = MA
+stateOrProvinceName_default     = Fes-Meknes
+localityName_default            = Meknes
+0.organizationName_default       = MyOrg PKI Project
+organizationalUnitName_default  = Intermediate Certificate Authority
+commonName_default              = MyOrg Intermediate CA
+
+# Extensions du certificat (CSR) de l'Intermediate CA avant signature par la Root CA
+[ v3_intermediate_ca ]
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always,issuer
+basicConstraints = critical, CA:true, pathlen:0
+keyUsage = critical, digitalSignature, cRLSign, keyCertSign
+
+# Extensions appliquees aux certificats serveur (leaf)
+# NB: le subjectAltName est ajoute dynamiquement via -extfile par le
+# script 04_issue_leaf_cert.sh (un $ENV::SAN ici casserait toute
+# commande qui charge ce fichier sans la variable SAN definie).
+[ server_cert ]
+basicConstraints = CA:FALSE
+nsCertType = server
+nsComment = "OpenSSL Generated Server Certificate"
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid,issuer:always
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+
+# Extensions appliquees aux certificats client (leaf)
+[ client_cert ]
+basicConstraints = CA:FALSE
+nsCertType = client
+nsComment = "OpenSSL Generated Client Certificate"
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid,issuer
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = clientAuth
+
+[ crl_ext ]
+authorityKeyIdentifier = keyid:always

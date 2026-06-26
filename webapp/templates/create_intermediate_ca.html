@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Creer l'Intermediate CA{% endblock %}
+{% block crumb %}<a href="{{ url_for('dashboard') }}">Tableau de bord</a> / Intermediate CA / Creation{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-header">
+  <div class="page-eyebrow">{{ icon('layers', size=13) }} Niveau 2</div>
+  <h1>Creer l'Intermediate CA</h1>
+  <p>Genere la cle et la CSR de l'autorite intermediaire, puis la fait signer par la Root CA (<span class="mono" style="color:var(--gold);font-size:12.5px;">basicConstraints: CA:TRUE, pathlen:0</span>). C'est cette autorite qui signera ensuite tous les certificats finaux, afin que la cle de la Root CA reste hors-ligne.</p>
+</div>
+
+<form method="POST">
+  <div class="form-card">
+    <div class="form-section-head">Cles &amp; signature</div>
+    <div class="form-section">
+      <div class="field-stack">
+        <div class="field">
+          <label>Passphrase de la Root CA (pour signer)</label>
+          <div class="input-icon-wrap">
+            {{ icon('key', size=15) }}
+            <input type="password" name="root_passphrase" required placeholder="Passphrase saisie a la creation de la Root CA">
+          </div>
+        </div>
+        <div class="field">
+          <label>Passphrase de la nouvelle cle Intermediate CA</label>
+          <div class="input-icon-wrap">
+            {{ icon('lock', size=15) }}
+            <input type="password" name="intermediate_passphrase" required minlength="4" placeholder="Choisis un nouveau mot de passe">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Common Name (CN)</label>
+            <input type="text" name="common_name" value="MyOrg Intermediate CA" required>
+          </div>
+          <div class="field">
+            <label>Organisation (O)</label>
+            <input type="text" name="org" value="MyOrg PKI Project" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Pays (C)</label>
+            <input type="text" name="country" value="MA" maxlength="2" required>
+          </div>
+          <div class="field">
+            <label>Validite (jours)</label>
+            <input type="number" name="days" value="1825" required>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ icon('layers', size=15) }} Generer l'Intermediate CA</button>
+      <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Annuler</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

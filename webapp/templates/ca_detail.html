@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import terminal %}
+{% set is_root = which == 'root' %}
+{% block title %}{{ 'Root CA' if is_root else 'Intermediate CA' }}{% endblock %}
+{% block crumb %}<a href="{{ url_for('dashboard') }}">Tableau de bord</a> / {{ 'Root CA' if is_root else 'Intermediate CA' }}{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-header">
+  <div class="page-eyebrow">{{ icon('shield', size=13) if is_root else icon('layers', size=13) }} {{ 'Niveau 1' if is_root else 'Niveau 2' }}</div>
+  <h1>{{ 'Root CA' if is_root else 'Intermediate CA' }}</h1>
+  <div class="chips" style="margin-top:14px;">
+    <span class="chip gold">RSA 4096</span>
+    {% if is_root %}
+      <span class="chip">SHA-256</span>
+      <span class="chip">auto-signe</span>
+      <span class="chip">CA:TRUE</span>
+    {% else %}
+      <span class="chip">CA:TRUE · pathlen:0</span>
+      <span class="chip green">signee par Root CA</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">{{ icon('list', size=16) }} Certificat <span class="sub">openssl x509 -text</span></div>
+  {% if cert_text %}
+    {{ terminal(('root-ca' if is_root else 'intermediate-ca') ~ '.cert.pem', cert_text) }}
+  {% else %}
+    <div class="empty-state">{{ icon('inbox', size=34) }}Ce certificat n'existe pas encore.</div>
+  {% endif %}
+</div>
+{% endblock %}

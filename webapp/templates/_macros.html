@@ -1,0 +1,11 @@
+{# Bloc terminal reutilisable : chrome a pastilles + nom de fichier + sortie #}
+{% macro terminal(filename, content, prompt=None) %}
+<div class="terminal-window">
+  <div class="tw-head">
+    <span class="tw-dot r"></span><span class="tw-dot y"></span><span class="tw-dot g"></span>
+    <span class="tw-name">{{ filename }}</span>
+  </div>
+  <pre class="tw-body">{% if prompt %}<span class="prompt">$ </span>{{ prompt }}
+{% endif %}{{ content }}</pre>
+</div>
+{% endmacro %}

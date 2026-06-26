@@ -1,0 +1,18 @@
+# Donnees generees par la PKI : NE JAMAIS committer de cle privee
+pki-data/
+*.key.pem
+*.pem.key
+private/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node (script de generation du rapport)
+node_modules/
+
+# Divers
+.DS_Store
+*.log

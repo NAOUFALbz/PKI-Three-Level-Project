@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Revoquer {{ cn }}{% endblock %}
+{% block crumb %}<a href="{{ url_for('dashboard') }}">Tableau de bord</a> / Certificat / {{ cn }} / Revocation{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-header">
+  <div class="page-eyebrow" style="color:var(--red);">{{ icon('x-circle', size=13) }} Action irreversible</div>
+  <h1>Revoquer <span class="mono" style="font-size:26px;">{{ cn }}</span></h1>
+</div>
+
+<div class="callout danger">
+  {{ icon('slash-circle', size=18) }}
+  <div>Le certificat sera marque <strong>"Revoque"</strong> dans la base de l'Intermediate CA, et la CRL sera regeneree automatiquement. Toute verification future avec controle CRL rejettera ce certificat.</div>
+</div>
+
+<form method="POST">
+  <div class="form-card">
+    <div class="form-section">
+      <div class="field">
+        <label>Passphrase de l'Intermediate CA</label>
+        <div class="input-icon-wrap">
+          {{ icon('lock', size=15) }}
+          <input type="password" name="intermediate_passphrase" required>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">{{ icon('slash-circle', size=15) }} Confirmer la revocation</button>
+      <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Annuler</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

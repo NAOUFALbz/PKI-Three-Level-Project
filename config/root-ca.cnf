@@ -1,0 +1,94 @@
+####################################################################
+# Fichier de configuration OpenSSL - ROOT CA
+# PKI a trois niveaux : Root CA -> Intermediate CA -> Leaf Certificates
+####################################################################
+
+[ ca ]
+default_ca = CA_default
+
+[ CA_default ]
+# Répertoire et fichiers de la base de données de la Root CA
+dir               = ./root-ca
+certs             = $dir/certs
+crl_dir           = $dir/crl
+new_certs_dir     = $dir/newcerts
+database          = $dir/index.txt
+serial            = $dir/serial
+RANDFILE          = $dir/private/.rand
+
+# Clé privée et certificat de la Root CA
+private_key       = $dir/private/root.key.pem
+certificate       = $dir/certs/root.cert.pem
+
+# CRL
+crlnumber         = $dir/crlnumber
+crl               = $dir/crl/root.crl.pem
+crl_extensions    = crl_ext
+default_crl_days  = 365
+
+default_md        = sha256
+name_opt          = ca_default
+cert_opt          = ca_default
+default_days      = 3650
+preserve          = no
+policy            = policy_strict
+copy_extensions   = copy
+
+# La Root CA signe uniquement des CA intermédiaires : politique stricte
+[ policy_strict ]
+countryName             = match
+stateOrProvinceName     = optional
+localityName            = optional
+organizationName        = match
+organizationalUnitName  = optional
+commonName              = supplied
+emailAddress            = optional
+
+[ policy_loose ]
+countryName             = optional
+stateOrProvinceName     = optional
+localityName            = optional
+organizationName        = optional
+organizationalUnitName  = optional
+commonName              = supplied
+emailAddress            = optional
+
+[ req ]
+default_bits        = 4096
+distinguished_name  = req_distinguished_name
+string_mask         = utf8only
+default_md          = sha256
+x509_extensions      = v3_ca
+
+[ req_distinguished_name ]
+countryName                    = Country Name (2 letter code)
+stateOrProvinceName             = State or Province Name
+localityName                    = Locality Name
+0.organizationName               = Organization Name
+organizationalUnitName          = Organizational Unit Name
+commonName                      = Common Name
+emailAddress                    = Email Address
+
+countryName_default             = MA
+stateOrProvinceName_default     = Fes-Meknes
+localityName_default            = Meknes
+0.organizationName_default       = MyOrg PKI Project
+organizationalUnitName_default  = Root Certificate Authority
+commonName_default              = MyOrg Root CA
+
+# Extensions du certificat auto-signe de la Root CA
+[ v3_ca ]
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always,issuer
+basicConstraints = critical, CA:true
+keyUsage = critical, digitalSignature, cRLSign, keyCertSign
+
+# Extensions appliquees quand la Root CA signe le certificat de l'Intermediate CA
+[ v3_intermediate_ca ]
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always,issuer
+basicConstraints = critical, CA:true, pathlen:0
+keyUsage = critical, digitalSignature, cRLSign, keyCertSign
+
+[ crl_ext ]
+authorityKeyIdentifier = keyid:always

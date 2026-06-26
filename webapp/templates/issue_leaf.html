@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Emettre un certificat{% endblock %}
+{% block crumb %}<a href="{{ url_for('dashboard') }}">Tableau de bord</a> / Certificat / Emission{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-header">
+  <div class="page-eyebrow">{{ icon('certificate', size=13) }} Niveau 3</div>
+  <h1>Emettre un certificat final</h1>
+  <p>Genere une cle RSA 2048 bits, une CSR, puis fait signer le certificat par l'Intermediate CA. Choisis "Serveur" pour un certificat TLS (avec SAN) ou "Client" pour une authentification mutuelle.</p>
+</div>
+
+<form method="POST">
+  <div class="form-card">
+    <div class="form-section-head">Identite du sujet</div>
+    <div class="form-section">
+      <div class="field-stack">
+        <div class="field">
+          <label>Type de certificat</label>
+          <select name="cert_type" id="cert_type" onchange="document.getElementById('san_field').style.display = this.value === 'server' ? 'block' : 'none';">
+            <option value="server">Serveur (TLS)</option>
+            <option value="client">Client</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Common Name (CN)</label>
+          <input type="text" name="common_name" placeholder="ex: www.monsite.local" required>
+        </div>
+        <div class="field" id="san_field">
+          <label>Subject Alternative Name (SAN)</label>
+          <input type="text" name="san" placeholder="ex: DNS:www.monsite.local,DNS:monsite.local">
+          <div class="hint">Laisse vide pour utiliser automatiquement DNS:&lt;CN&gt;.</div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Organisation (O)</label>
+            <input type="text" name="org" value="MyOrg PKI Project" required>
+          </div>
+          <div class="field">
+            <label>Pays (C)</label>
+            <input type="text" name="country" value="MA" maxlength="2" required>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section-head between">Signature &amp; validite</div>
+    <div class="form-section">
+      <div class="grid-2">
+        <div class="field">
+          <label>Validite (jours)</label>
+          <input type="number" name="days" value="365" required>
+        </div>
+        <div class="field">
+          <label>Passphrase de l'Intermediate CA</label>
+          <div class="input-icon-wrap">
+            {{ icon('lock', size=15) }}
+            <input type="password" name="intermediate_passphrase" required>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ icon('certificate', size=15) }} Emettre le certificat</button>
+      <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Annuler</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

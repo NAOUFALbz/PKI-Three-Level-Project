@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Reinitialiser la PKI{% endblock %}
+{% block crumb %}<a href="{{ url_for('dashboard') }}">Tableau de bord</a> / Reinitialisation{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-header">
+  <div class="page-eyebrow" style="color:var(--red);">{{ icon('x-circle', size=13) }} Action irreversible</div>
+  <h1>Reinitialiser toute la PKI</h1>
+</div>
+
+<div class="callout danger">
+  {{ icon('x-circle', size=18) }}
+  <div>Cette action supprime <strong>definitivement</strong> la Root CA, l'Intermediate CA, tous les certificats finaux emis et la CRL. Aucune passphrase ne pourra recuperer ces donnees apres suppression. Utile pour repartir sur une demonstration propre.</div>
+</div>
+
+<form method="POST">
+  <div class="form-card">
+    <div class="form-section">
+      <div class="field">
+        <label>Pour confirmer, tape <span class="mono" style="color:var(--red);">RESET</span> ci-dessous</label>
+        <input type="text" name="confirm" placeholder="RESET" autocomplete="off" required>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">{{ icon('x-circle', size=15) }} Tout supprimer definitivement</button>
+      <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Annuler</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Creer la Root CA{% endblock %}
+{% block crumb %}<a href="{{ url_for('dashboard') }}">Tableau de bord</a> / Root CA / Creation{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<div class="page-header">
+  <div class="page-eyebrow">{{ icon('shield', size=13) }} Niveau 1</div>
+  <h1>Creer la Root CA</h1>
+  <p>Genere une cle privee RSA 4096 bits chiffree (AES-256) et le certificat auto-signe de l'autorite racine, valable pendant la duree indiquee (10 ans par defaut).</p>
+</div>
+
+<div class="callout warn">
+  {{ icon('lock', size=18) }}
+  <div>Cette cle est la plus sensible de toute la PKI. <strong>Conserve bien sa passphrase</strong> : elle sera necessaire pour signer l'Intermediate CA plus tard. Ne la perds pas.</div>
+</div>
+
+<form method="POST">
+  <div class="form-card">
+    <div class="form-section-head">Autorite racine</div>
+    <div class="form-section">
+      <div class="field-stack">
+        <div class="field">
+          <label>Passphrase de la cle privee Root CA</label>
+          <div class="input-icon-wrap">
+            {{ icon('lock', size=15) }}
+            <input type="password" name="passphrase" required minlength="4" placeholder="Choisis un mot de passe fort">
+          </div>
+          <div class="hint">Necessaire pour signer l'Intermediate CA plus tard.</div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Common Name (CN)</label>
+            <input type="text" name="common_name" value="MyOrg Root CA" required>
+          </div>
+          <div class="field">
+            <label>Organisation (O)</label>
+            <input type="text" name="org" value="MyOrg PKI Project" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Pays (C)</label>
+            <input type="text" name="country" value="MA" maxlength="2" required>
+          </div>
+          <div class="field">
+            <label>Validite (jours)</label>
+            <input type="number" name="days" value="3650" required>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ icon('shield', size=15) }} Generer la Root CA</button>
+      <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Annuler</a>
+    </div>
+  </div>
+</form>
+{% endblock %}
